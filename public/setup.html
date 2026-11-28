@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register bot</title><link rel="stylesheet" href="style.css"></head>
+<body><div id="app"><main style="display:block">
+<h1>Register a bot</h1><p class="sub">Do this once for the main bot and once for every clone.</p>
+<label for="k">Admin key</label><input class="field" id="k" type="password" autocomplete="off">
+<label for="t">Bot token</label><input class="field" id="t" autocomplete="off">
+<label for="o">Owner Telegram ID</label><input class="field" id="o" inputmode="numeric">
+<label for="c">Channel link (optional)</label><input class="field" id="c" placeholder="https://t.me/yourchannel">
+<button class="btn" id="go">Register bot</button>
+<div class="note" id="out" style="text-align:left;word-break:break-all;display:none"></div>
+</main></div>
+<script>
+const $=id=>document.getElementById(id);
+$('go').onclick=async()=>{
+  const out=$('out');out.style.display='block';out.textContent='Please wait…';
+  try{
+    const r=await fetch('/admin/bots',{method:'POST',headers:{'content-type':'application/json','x-admin-key':$('k').value.trim()},
+      body:JSON.stringify({token:$('t').value.trim(),owner_id:$('o').value.trim(),channel:$('c').value.trim()})});
+    const j=await r.json();
+    out.textContent=r.ok?'Done ✓\nBot ID: '+j.bot_id+'\nMini app link: '+j.webapp_url+'\n\nKeyboard button:\n'+JSON.stringify(j.keyboard_button):(j.error||'Failed');
+    out.style.whiteSpace='pre-wrap';
+  }catch(e){out.textContent='Network error';}
+};
+</script></body></html>
+  
